@@ -1,0 +1,21 @@
+ktor:
+  deployment:
+    port: 8080
+  application:
+    modules:
+      - com.example.ApplicationKt.module
+
+jwt:
+  secret: "my-super-secret-key-at-least-32-chars-long-for-nobel-prize-api"
+  issuer: "nobel-prize-api"
+  audience: "nobel-users"
+  realm: "Nobel Prize API"
+
+database:
+  jdbcUrl: "jdbc:postgresql://localhost:5432/prac5_db"
+  username: "user"
+  password: "password"
+  maximumPoolSize: 10
+
+openapi:
+  spec: "docs/openapi.yaml"

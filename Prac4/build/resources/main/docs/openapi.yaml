@@ -1,0 +1,309 @@
+openapi: "3.1.0"
+info:
+  title: "Prac5 API"
+  description: "Prac5 API"
+  version: "1.0.0"
+servers:
+  - url: "http://localhost:8080"
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: "Auth"
+    description: "Аутентификация и получение токена"
+  - name: "Prizes"
+    description: "Публичные эндпоинты для работы с премиями"
+  - name: "User"
+    description: "Личный кабинет пользователя (требуется токен)"
+
+paths:
+  /auth/login:
+    post:
+      security: []
+      tags:
+        - "Auth"
+      description: "Авторизация пользователя и получение JWT токена"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "401":
+          description: "Unauthorized"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Map_String"
+        "200":
+          description: "OK"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+  /prizes:
+    get:
+      security: []
+      tags:
+        - "Prizes"
+      description: >
+        Получить список нобелевских премий с пагинацией.
+        Данные кэшируются в БД. При первом запросе загружаются из Nobel API.
+      parameters:
+        - name: "limit"
+          in: "query"
+          description: "Количество результатов на странице (макс 100)"
+          required: false
+          schema:
+            type: "integer"
+            default: 25
+            minimum: 1
+            maximum: 100
+        - name: "offset"
+          in: "query"
+          description: "Смещение для пагинации"
+          required: false
+          schema:
+            type: "integer"
+            default: 0
+            minimum: 0
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/PrizeDetail"
+  /users/me:
+    get:
+      tags:
+        - "User"
+      description: "Получить профиль текущего пользователя"
+      responses:
+        "401":
+          description: "Unauthorized"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Map_String"
+        "404":
+          description: "Not Found"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Map_String"
+        "200":
+          description: "OK"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+  /users/me/prizes:
+    get:
+      tags:
+        - "User"
+      description: "Получить избранные премии пользователя"
+      responses:
+        "401":
+          description: "Unauthorized"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Map_String"
+        "200":
+          description: "OK"
+          content:
+            '*/*':
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/PrizeDetail"
+  /users/me/prizes/{prizeId}:
+    delete:
+      tags:
+        - "User"
+      description: "Удалить премию из избранного"
+      parameters:
+        - name: "prizeId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      responses:
+        "401":
+          description: "Unauthorized"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Map_String"
+        "400":
+          description: "Bad Request"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Map_String"
+        "200":
+          description: "OK"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Map_String"
+        "404":
+          description: "Not Found"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Map_String"
+    post:
+      tags:
+        - "User"
+      description: "Добавить премию в избранное"
+      parameters:
+        - name: "prizeId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      responses:
+        "401":
+          description: "Unauthorized"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Map_String"
+        "400":
+          description: "Bad Request"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Map_String"
+        "404":
+          description: "Not Found"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Map_String"
+        "201":
+          description: "Created"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Map_String"
+        "409":
+          description: "Conflict"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Map_String"
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT токен авторизации. Получить токен можно через POST /auth/login
+  schemas:
+    Map:
+      type: "object"
+      properties: { }
+    Map_String:
+      type: "string"
+    LoginRequest:
+      type: "object"
+      properties:
+        username:
+          type: "string"
+        password:
+          type: "string"
+      required:
+        - "username"
+        - "password"
+    AuthResponse:
+      type: "object"
+      properties:
+        token:
+          type: "string"
+        username:
+          type: "string"
+        role:
+          type: "string"
+          enum:
+            - "USER"
+      required:
+        - "token"
+        - "username"
+        - "role"
+    LaureateDetail:
+      type: "object"
+      properties:
+        id:
+          type: "string"
+        name:
+          type: "string"
+        motivation:
+          type: "string"
+          nullable: true
+        share:
+          type: "integer"
+          format: "int32"
+          nullable: true
+      required:
+        - "id"
+        - "name"
+    PrizeDetail:
+      type: "object"
+      properties:
+        id:
+          type: "string"
+        year:
+          type: "string"
+        category:
+          type: "string"
+        laureates:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/LaureateDetail"
+        isFavorite:
+          type: "boolean"
+      required:
+        - "id"
+        - "year"
+        - "category"
+        - "laureates"
+        - "isFavorite"
+    Laureate:
+      type: "object"
+      properties:
+        id:
+          type: "string"
+        name:
+          type: "string"
+        motivation:
+          type: "string"
+          nullable: true
+        share:
+          type: "integer"
+          format: "int32"
+          nullable: true
+      required:
+        - "id"
+        - "name"
+    UserProfile:
+      type: "object"
+      properties:
+        id:
+          type: "string"
+        username:
+          type: "string"
+        role:
+          type: "string"
+          enum:
+            - "USER"
+      required:
+        - "id"
+        - "username"
+        - "role"

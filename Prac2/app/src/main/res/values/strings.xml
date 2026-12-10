@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Нобелевские лауреаты</string>
+    <string name="nobel_laureates">Нобелевские лауреаты</string>
+    <string name="filter">Фильтр</string>
+    <string name="all_categories">Все категории</string>
+    <string name="year">Год</string>
+    <string name="category">Категория</string>
+    <string name="apply">Применить</string>
+    <string name="reset">Сбросить</string>
+    <string name="loading">Загрузка…</string>
+    <string name="error">Ошибка загрузки</string>
+    <string name="retry">Повторить</string>
+    <string name="no_data">Нет данных</string>
+    <string name="physics">Физика</string>
+    <string name="chemistry">Химия</string>
+    <string name="medicine">Медицина</string>
+    <string name="literature">Литература</string>
+    <string name="peace">Мир</string>
+    <string name="economics">Экономика</string>
+    <string name="born">Дата рождения:</string>
+    <string name="died">Дата смерти:</string>
+    <string name="country">Страна:</string>
+    <string name="motivation">Описание:</string>
+</resources>

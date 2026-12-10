@@ -1,0 +1,15 @@
+[versions]
+kotlin = "2.3.21"
+logback = "1.5.21"
+bcrypt = "0.10.0"
+java-jwt = "4.4.0"
+
+[libraries]
+logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
+bcrypt = { module = "at.favre.lib:bcrypt", version.ref = "bcrypt" }
+java-jwt = { module = "com.auth0:java-jwt", version.ref = "java-jwt" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
